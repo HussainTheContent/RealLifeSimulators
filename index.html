@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Life Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .player-stats {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .value {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        .game-area {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .tab-button:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .tab-button.active {
+            background: #4c63d2;
+            box-shadow: 0 4px 15px rgba(76, 99, 210, 0.4);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .action-button {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .action-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .job-listing, .business-option, .vehicle-option, .property-option {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .job-listing:hover, .business-option:hover, .vehicle-option:hover, .property-option:hover {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            transform: translateY(-2px);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4caf50;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .inventory-item {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .inventory-item:hover {
+            border-color: #667eea;
+            background: #e8f0fe;
+        }
+
+        .city-map {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .city-location {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .city-location:hover {
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .player-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .tab-buttons {
+                justify-content: center;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🌍 Real Life Simulator</h1>
+            <p>Live your virtual life, make choices, build your empire!</p>
+        </div>
+
+        <div class="player-stats">
+            <div class="stat-card">
+                <h3>💰 Money</h3>
+                <div class="value" id="money">$1,000</div>
+            </div>
+            <div class="stat-card">
+                <h3>👤 Age</h3>
+                <div class="value" id="age">20</div>
+            </div>
+            <div class="stat-card">
+                <h3>💼 Job</h3>
+                <div class="value" id="job">Unemployed</div>
+            </div>
+            <div class="stat-card">
+                <h3>❤️ Status</h3>
+                <div class="value" id="relationship">Single</div>
+            </div>
+            <div class="stat-card">
+                <h3>🏠 Home</h3>
+                <div class="value" id="home">None</div>
+            </div>
+            <div class="stat-card">
+                <h3>📍 Location</h3>
+                <div class="value" id="location">Dubai</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="game-area">
+                <div class="tab-buttons">
+                    <button class="tab-button active" onclick="showTab('jobs')">💼 Jobs</button>
+                    <button class="tab-button" onclick="showTab('business')">🏢 Business</button>
+                    <button class="tab-button" onclick="showTab('vehicles')">🚗 Vehicles</button>
+                    <button class="tab-button" onclick="showTab('housing')">🏠 Housing</button>
+                    <button class="tab-button" onclick="showTab('travel')">✈️ Travel</button>
+                    <button class="tab-button" onclick="showTab('social')">👥 Social</button>
+                </div>
+
+                <div id="jobs" class="tab-content active">
+                    <h2>Job Market</h2>
+                    <p>Find a job to start earning money!</p>
+                    
+                    <div id="job-listings">
+                        <div class="job-listing">
+                            <h3>Office Clerk</h3>
+                            <p>💰 Salary: $3,000/month</p>
+                            <p>🎓 Experience: Entry Level</p>
+                            <button class="action-button" onclick="applyForJob('Office Clerk', 3000)">Apply</button>
+                        </div>
+                        <div class="job-listing">
+                            <h3>Salesperson</h3>
+                            <p>💰 Salary: $4,500/month</p>
+                            <p>🎓 Experience: 1 year required</p>
+                            <button class="action-button" onclick="applyForJob('Salesperson', 4500)">Apply</button>
+                        </div>
+                        <div class="job-listing">
+                            <h3>Manager</h3>
+                            <p>💰 Salary: $7,000/month</p>
+                            <p>🎓 Experience: 3 years required</p>
+                            <button class="action-button" onclick="applyForJob('Manager', 7000)">Apply</button>
+                        </div>
+                        <div class="job-listing">
+                            <h3>Software Engineer</h3>
+                            <p>💰 Salary: $9,000/month</p>
+                            <p>🎓 Experience: 2 years required</p>
+                            <button class="action-button" onclick="applyForJob('Software Engineer', 9000)">Apply</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="business" class="tab-content">
+                    <h2>Start a Business</h2>
+                    <p>Invest your money to build passive income!</p>
+                    
+                    <div class="business-option">
+                        <h3>🏪 Small Shop</h3>
+                        <p>💰 Cost: $50,000 | 📈 Income: $500/day</p>
+                        <button class="action-button" onclick="startBusiness('Small Shop', 50000, 500)">Buy</button>
+                    </div>
+                    <div class="business-option">
+                        <h3>🍔 Restaurant</h3>
+                        <p>💰 Cost: $150,000 | 📈 Income: $1,500/day</p>
+                        <button class="action-button" onclick="startBusiness('Restaurant', 150000, 1500)">Buy</button>
+                    </div>
+                    <div class="business-option">
+                        <h3>🏬 Supermarket</h3>
+                        <p>💰 Cost: $500,000 | 📈 Income: $5,000/day</p>
+                        <button class="action-button" onclick="startBusiness('Supermarket', 500000, 5000)">Buy</button>
+                    </div>
+                    
+                    <div id="owned-businesses">
+                        <h3>Your Businesses</h3>
+                        <div id="business-list"></div>
+                    </div>
+                </div>
+
+                <div id="vehicles" class="tab-content">
+                    <h2>Vehicle Dealership</h2>
+                    <p>Buy vehicles to travel in style!</p>
+                    
+                    <div class="vehicle-option">
+                        <h3>🚲 Bicycle</h3>
+                        <p>💰 Price: $500</p>
+                        <button class="action-button" onclick="buyVehicle('Bicycle', 500)">Buy</button>
+                    </div>
+                    <div class="vehicle-option">
+                        <h3>🚗 Economy Car</h3>
+                        <p>💰 Price: $15,000</p>
+                        <button class="action-button" onclick="buyVehicle('Economy Car', 15000)">Buy</button>
+                    </div>
+                    <div class="vehicle-option">
+                        <h3>🏎️ Luxury Car</h3>
+                        <p>💰 Price: $80,000</p>
+                        <button class="action-button" onclick="buyVehicle('Luxury Car', 80000)">Buy</button>
+                    </div>
+                    <div class="vehicle-option">
+                        <h3>✈️ Private Jet</h3>
+                        <p>💰 Price: $5,000,000</p>
+                        <button class="action-button" onclick="buyVehicle('Private Jet', 5000000)">Buy</button>
+                    </div>
+                </div>
+
+                <div id="housing" class="tab-content">
+                    <h2>Real Estate Market</h2>
+                    <p>Buy or rent properties to call home!</p>
+                    
+                    <div class="property-option">
+                        <h3>🏠 Small Apartment</h3>
+                        <p>💰 Buy: $80,000 | 🏠 Rent: $800/month</p>
+                        <button class="action-button" onclick="buyProperty('Small Apartment', 80000)">Buy</button>
+                        <button class="action-button" onclick="rentProperty('Small Apartment', 800)">Rent</button>
+                    </div>
+                    <div class="property-option">
+                        <h3>🏡 Family House</h3>
+                        <p>💰 Buy: $250,000 | 🏠 Rent: $2,000/month</p>
+                        <button class="action-button" onclick="buyProperty('Family House', 250000)">Buy</button>
+                        <button class="action-button" onclick="rentProperty('Family House', 2000)">Rent</button>
+                    </div>
+                    <div class="property-option">
+                        <h3>🏰 Luxury Villa</h3>
+                        <p>💰 Buy: $1,000,000 | 🏠 Rent: $8,000/month</p>
+                        <button class="action-button" onclick="buyProperty('Luxury Villa', 1000000)">Buy</button>
+                        <button class="action-button" onclick="rentProperty('Luxury Villa', 8000)">Rent</button>
+                    </div>
+                </div>
+
+                <div id="travel" class="tab-content">
+                    <h2>Travel the World</h2>
+                    <p>Visit different cities and explore new opportunities!</p>
+                    
+                    <div class="city-map">
+                        <div class="city-location" onclick="travelTo('New York', 500)">
+                            <h3>🗽 New York</h3>
+                            <p>Cost: $500</p>
+                        </div>
+                        <div class="city-location" onclick="travelTo('London', 800)">
+                            <h3>🏰 London</h3>
+                            <p>Cost: $800</p>
+                        </div>
+                        <div class="city-location" onclick="travelTo('Tokyo', 1200)">
+                            <h3>🗾 Tokyo</h3>
+                            <p>Cost: $1,200</p>
+                        </div>
+                        <div class="city-location" onclick="travelTo('Paris', 700)">
+                            <h3>🗼 Paris</h3>
+                            <p>Cost: $700</p>
+                        </div>
+                        <div class="city-location" onclick="travelTo('Sydney', 1500)">
+                            <h3>🏄 Sydney</h3>
+                            <p>Cost: $1,500</p>
+                        </div>
+                        <div class="city-location" onclick="travelTo('Dubai', 0)">
+                            <h3>🏙️ Dubai</h3>
+                            <p>Current Location</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="social" class="tab-content">
+                    <h2>Social Life</h2>
+                    <p>Build relationships and start a family!</p>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h3>Relationship Status: <span id="current-relationship">Single</span></h3>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="relationship-progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <button class="action-button" onclick="findDate()">🎯 Find a Date</button>
+                    <button class="action-button" onclick="improveRelationship()">💕 Improve Relationship</button>
+                    <button class="action-button" onclick="proposeMarriage()" id="marry-btn" style="display: none;">💍 Propose Marriage</button>
+                    
+                    <div style="margin-top: 30px;">
+                        <h3>Social Actions</h3>
+                        <button class="action-button" onclick="makeNewFriend()">👋 Make New Friend</button>
+                        <button class="action-button" onclick="throwParty()">🎉 Throw a Party</button>
+                        <button class="action-button" onclick="joinClub()">🎪 Join Social Club</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <h3>🎒 Inventory</h3>
+                <div class="inventory-grid" id="inventory-grid">
+                    <!-- Inventory items will be populated here -->
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <h3>🏆 Achievements</h3>
+                    <div id="achievements-list">
+                        <div id="first-job" class="achievement" style="opacity: 0.5;">🎯 Get First Job</div>
+                        <div id="millionaire" class="achievement" style="opacity: 0.5;">💰 Become a Millionaire</div>
+                        <div id="business-owner" class="achievement" style="opacity: 0.5;">🏢 Own a Business</div>
+                        <div id="world-traveler" class="achievement" style="opacity: 0.5;">✈️ Visit 5 Cities</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <h3>⚙️ Quick Actions</h3>
+                    <button class="action-button" onclick="earnMoney()">💸 Work (Earn Money)</button>
+                    <button class="action-button" onclick="increaseAge()">📅 Age Up</button>
+                    <button class="action-button" onclick="saveGame()">💾 Save Game</button>
+                    <button class="action-button" onclick="resetGame()">🔄 Reset Game</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let gameState = {
+            money: 1000,
+            age: 20,
+            job: "Unemployed",
+            salary: 0,
+            relationship: "Single",
+            relationshipProgress: 0,
+            home: "None",
+            location: "Dubai",
+            inventory: {},
+            vehicles: [],
+            properties: [],
+            businesses: [],
+            visitedCities: ["Dubai"],
+            friends: 0
+        };
+
+        // Initialize game
+        window.onload = function() {
+            loadGame();
+            updateUI();
+            startPassiveIncome();
+        };
+
+        // Tab Management
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Update UI
+        function updateUI() {
+            document.getElementById('money').textContent = `$${gameState.money.toLocaleString()}`;
+            document.getElementById('age').textContent = gameState.age;
+            document.getElementById('job').textContent = gameState.job;
+            document.getElementById('relationship').textContent = gameState.relationship;
+            document.getElementById('home').textContent = gameState.home;
+            document.getElementById('location').textContent = gameState.location;
+            document.getElementById('current-relationship').textContent = gameState.relationship;
+            document.getElementById('relationship-progress').style.width = `${gameState.relationshipProgress}%`;
+            
+            updateInventory();
+            updateBusinessList();
+            updateMarriageButton();
+            checkAchievements();
+        }
+
+        // Job Functions
+        function applyForJob(jobTitle, salary) {
+            const success = Math.random() > 0.3; // 70% success rate
+            
+            if (success) {
+                gameState.job = jobTitle;
+                gameState.salary = salary;
+                showNotification(`Congratulations! You got the job as ${jobTitle}!`);
+                updateUI();
+            } else {
+                showNotification("Sorry, you didn't get the job. Try again!", "error");
+            }
+        }
+
+        // Business Functions
+        function startBusiness(businessName, cost, dailyIncome) {
+            if (gameState.money >= cost) {
+                gameState.money -= cost;
+                gameState.businesses.push({
+                    name: businessName,
+                    cost: cost,
+                    dailyIncome: dailyIncome
+                });
+                showNotification(`You've started a ${businessName}!`);
+                updateUI();
+            } else {
+                showNotification("Not enough money!", "error");
+            }
+        }
+
+        function updateBusinessList() {
+            const businessList = document.getElementById('business-list');
+            businessList.innerHTML = '';
+            
+            gameState.businesses.forEach(business => {
+                const businessDiv = document.createElement('div');
+                businessDiv.className = 'business-option';
+                businessDiv.innerHTML = `
+                    <h4>${business.name}</h4>
+                    <p>Daily Income: $${business.dailyIncome}</p>
+                `;
+                businessList.appendChild(businessDiv);
+            });
+        }
+
+        // Vehicle Functions
+        function buyVehicle(vehicleName, price) {
+            if (gameState.money >= price) {
+                gameState.money -= price;
+                gameState.vehicles.push(vehicleName);
+                addToInventory(vehicleName, 1);
+                showNotification(`You bought a ${vehicleName}!`);
+                updateUI();
+            } else {
+                showNotification("Not enough money!", "error");
+            }
+        }
+
+        // Housing Functions
+        function buyProperty(propertyName, price) {
+            if (gameState.money >= price) {
+                gameState.money -= price;
+                gameState.properties.push(propertyName);
+                gameState.home = propertyName;
+                addToInventory(propertyName, 1);
+                showNotification(`You bought a ${propertyName}!`);
+                updateUI();
+            } else {
+                showNotification("Not enough money!", "error");
+            }
+        }
+
+        function rentProperty(propertyName, monthlyRent) {
+            if (gameState.money >= monthlyRent) {
+                gameState.money -= monthlyRent;
+                gameState.home = `Rented ${propertyName}`;
+                showNotification(`You rented a ${propertyName}!`);
+                updateUI();
+            } else {
+                showNotification("Not enough money for rent!", "error");
+            }
+        }
+
+        // Travel Functions
+        function travelTo(city, cost) {
+            if (gameState.location === city) {
+                showNotification("You're already here!", "error");
+                return;
+            }
+            
+            if (gameState.money >= cost) {
+                gameState.money -= cost;
+                gameState.location = city;
+                
+                if (!gameState.visitedCities.includes(city)) {
+                    gameState.visitedCities.push(city);
+                }
+                
+                showNotification(`Welcome to ${city}!`);
+                updateUI();
+            } else {
+                showNotification("Not enough money to travel!", "error");
+            }
+        }
+
+        // Social Functions
+        function findDate() {
+            if (gameState.relationship === "Single") {
+                gameState.relationship = "Dating";
+                gameState.relationshipProgress = 25;
+                showNotification("You found someone special!");
+                updateUI();
+            } else {
+                showNotification("You're already in a relationship!", "error");
+            }
+        }
+
+        function improveRelationship() {
+            if (gameState.relationship !== "Single" && gameState.relationship !== "Married") {
+                gameState.relationshipProgress += 15;
+                if (gameState.relationshipProgress > 100) gameState.relationshipProgress = 100;
+                showNotification("Your relationship is getting stronger!");
+                updateUI();
+            } else {
+                showNotification("You need to be dating someone first!", "error");
+            }
+        }
+
+        function proposeMarriage() {
+            if (gameState.relationshipProgress >= 80) {
+                gameState.relationship = "Married";
+                gameState.relationshipProgress = 100;
+                showNotification("Congratulations! You're married! 💍");
+                updateUI();
+            } else {
+                showNotification("Your relationship isn't strong enough yet!", "error");
+            }
+        }
+
+        function updateMarriageButton() {
+            const marryBtn = document.getElementById('marry-btn');
+            if (gameState.relationship === "Dating" && gameState.relationshipProgress >= 80) {
+                marryBtn.style.display = 'inline-block';
+            } else {
+                marryBtn.style.display = 'none';
+            }
+        }
+
+        function makeNewFriend() {
+            gameState.friends += 1;
+            showNotification(`You made a new friend! Total friends: ${gameState.friends}`);
+        }
+
+        function throwParty() {
+            if (gameState.money >= 500) {
+                gameState.money -= 500;
+                gameState.friends += Math.floor(Math.random() * 3) + 1;
+                showNotification(`Great party! You made ${Math.floor(Math.random() * 3) + 1} new friends!`);
+                updateUI();
+            } else {
+                showNotification("Not enough money to throw a party!", "error");
+            }
+        }
+
+        function joinClub() {
+            if (gameState.money >= 100) {
+                gameState.money -= 100;
+                gameState.friends += 1;
+                showNotification("You joined a social club and made a friend!");
+                updateUI();
+            } else {
+                showNotification("Not enough money to join a club!", "error");
+            }
+        }
+
+        // Utility Functions
+        function earnMoney() {
+            const earnAmount = gameState.job !== "Unemployed" ? gameState.salary / 30 : 50; // Daily wage or odd jobs
+            gameState.money += earnAmount;
+            showNotification(`You earned $${earnAmount}!`);
+            updateUI();
+        }
+
+        function increaseAge() {
+            gameState.age += 1;
+            showNotification("Happy Birthday! 🎂");
+            updateUI();
+        }
+
+        function addToInventory(item, quantity) {
+            if (gameState.inventory[item]) {
+                gameState.inventory[item] += quantity;
+            } else {
+                gameState.inventory[item] = quantity;
+            }
+        }
+
+        function updateInventory() {
+            const inventoryGrid = document.getElementById('inventory-grid');
+            inventoryGrid.innerHTML = '';
+            
+            for (const [item, quantity] of Object.entries(gameState.inventory)) {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'inventory-item';
+                itemDiv.innerHTML = `
+                    <div>${item}</div>
+                    <div>x${quantity}</div>
+                `;
+                inventoryGrid.appendChild(itemDiv);
+            }
+        }
+
+        // Passive Income
+        function startPassiveIncome() {
+            setInterval(() => {
+                let dailyIncome = 0;
+                gameState.businesses.forEach(business => {
+                    dailyIncome += business.dailyIncome;
+                });
+                
+                if (dailyIncome > 0) {
+                    gameState.money += dailyIncome;
+                    updateUI();
+                }
+            }, 10000); // Every 10 seconds represents a day
+        }
+
+        //
